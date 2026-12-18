@@ -182,8 +182,10 @@ fi
 title_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["titleId"])' "$param")
 app="$root/dist/$title_id"
 mkdir -p "$app/sce_sys" "$app/sce_module"
-"$tool" self --sign --in "$work/eboot.elf.new" --out "$app/eboot.bin" --magic 0x1D3D154F
-"$tool" self --inspect --file "$app/eboot.bin" > /dev/null
+# PS5_EBOOT (ps5/tools/build.sh): eboot.bin for the European disc, eboot-<id>.bin for the others
+eboot=${PS5_EBOOT:-eboot.bin}
+"$tool" self --sign --in "$work/eboot.elf.new" --out "$app/$eboot" --magic 0x1D3D154F
+"$tool" self --inspect --file "$app/$eboot" > /dev/null
 cp "$param" "$app/sce_sys/param.json"
 for asset in icon0.png pic0.dds pic1.dds snd0.at9; do
     [[ -f $ps5/sce_sys/$asset ]] && cp "$ps5/sce_sys/$asset" "$app/sce_sys/$asset"
@@ -195,9 +197,10 @@ mv "$work/eboot.elf.new" "$work/eboot.elf"
 # (the game's build tree may be on the VM's own disk)
 mkdir -p "$root/build"
 cp "$work/link/llvm-pie.elf" "$root/build/last-title.elf"
+cp "$work/link/llvm-pie.elf" "$root/build/last-title-${eboot%.bin}.elf"
 archive_revision=$(sed -n 's/^revision: //p' "$(dirname "$(dirname "$archive")")/PROVENANCE.txt" 2>/dev/null || true)
-printf '==> %s: %s (eboot.bin %s bytes; RADV %s)\n' "$title_id" "$app" \
-    "$(stat -c %s "$app/eboot.bin")" "${archive_revision:0:11}"
+printf '==> %s: %s (%s %s bytes; RADV %s)\n' "$title_id" "$app" "$eboot" \
+    "$(stat -c %s "$app/$eboot")" "${archive_revision:0:11}"
 # The recomp's resources: the launcher and in-game menu (RmlUi documents), their
 # fonts and button icons, the emblem, and the list of render pipelines the game
 # uses (pipeline keys recorded from runs of the game, no game data). The Mac's

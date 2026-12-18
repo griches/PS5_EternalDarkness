@@ -12,7 +12,8 @@
 #   PS5_BUILD_DIR    the build tree (default build/game; the Linux VM's own disk
 #                    is several times faster than the shared folder)
 #   PS5_VULKAN_DIR   the PS5_Vulkan checkout (default ../PS5_Vulkan)
-#   PS5_ED_DISC      the disc image (default: the one .iso in dump/)
+#   PS5_ED_DISC      the disc image (default: the one .iso in dump/); build-all.sh
+#                    builds every disc in dump/
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
@@ -27,6 +28,15 @@ sdk=$(bash "$ps5/tools/setup-sdk.sh")
 # The title's own RADV (120 Hz on a VRR TV); link-title.sh links RADV_ARCHIVE.
 export RADV_ARCHIVE=${RADV_ARCHIVE:-$(PS5_VULKAN_DIR="$vulkan" bash "$ps5/tools/setup-radv.sh")}
 build=${PS5_BUILD_DIR:-$root/build/game}
+# Each disc's game is a build of its own, in the same title: eboot.bin for the
+# European disc, eboot-<id>.bin (and build tree <build>-<id>) for the others
+game_id=$(basename "$generated")
+if [[ $game_id != GEDP01 ]]; then
+    build="$build-$game_id"
+    export PS5_EBOOT="eboot-$game_id.bin"
+else
+    export PS5_EBOOT=eboot.bin
+fi
 ninja=$(command -v ninja || echo "$HOME/.local/bin/ninja")
 export PS5_CLANG=${PS5_CLANG:-$(command -v clang || true)}
 

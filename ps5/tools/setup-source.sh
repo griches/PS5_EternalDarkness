@@ -82,13 +82,13 @@ disc=${PS5_ED_DISC:-}
 if [[ -z $disc ]]; then
     discs=("$root"/dump/*.iso)
     [[ ${#discs[@]} -eq 1 && -f ${discs[0]} ]] || {
-        echo "setup-source.sh: put your Eternal Darkness disc image (GEDP01 or GEDE01 .iso) in dump/, or set PS5_ED_DISC" >&2
+        echo "setup-source.sh: put your Eternal Darkness disc image (GEDP01, GEDE01, GEDJ01 or GEDW01 .iso) in dump/, or set PS5_ED_DISC" >&2
         exit 2
     }
     disc=${discs[0]}
 fi
 game_id=$(head -c 6 "$disc")
-case $game_id in GEDP01 | GEDE01) ;; *) echo "setup-source.sh: $disc is $game_id, not Eternal Darkness" >&2; exit 2 ;; esac
+case $game_id in GEDP01 | GEDE01 | GEDJ01 | GEDW01) ;; *) echo "setup-source.sh: $disc is $game_id, not Eternal Darkness" >&2; exit 2 ;; esac
 out="$root/gamedata/$game_id"
 # What makes the code: the recompiler (pin + patch), the recomp's generator
 # (tools/, config/) and the disc; not the recomp's host, which the build compiles

@@ -14,6 +14,7 @@
 
 #include <pthread.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdatomic.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -115,6 +116,56 @@ catchReturnFromMain(int status)
    say("exit status %d: asking the shell to close the title", status);
    fflush(NULL);
    (void)sceSystemServiceLoadExec("exit", NULL);
+   for (;;)
+      sceKernelUsleep(100000);
+}
+
+/* ------------------------------------------------------------ the other discs */
+
+/* The title holds a game for each disc: eboot.bin (European, GEDP01) and
+ * eboot-<id>.bin for the USA, Japanese and Korean discs (ps5/tools/build.sh
+ * builds one per disc in dump/). The recomp's launcher asks whether one is here
+ * and starts it when the player chooses that disc: the shell replaces this
+ * program with it. */
+static void
+disc_game_path(const char *id, char *out, size_t size)
+{
+   if (strcmp(id, "GEDP01") == 0)
+      snprintf(out, size, "/app0/eboot.bin");
+   else
+      snprintf(out, size, "/app0/eboot-%s.bin", id);
+}
+
+bool
+ed_disc_game_exists(const char *id)
+{
+   char path[64];
+   FILE *file;
+
+   disc_game_path(id, path, sizeof(path));
+   file = fopen(path, "rb");
+   if (file == NULL)
+      return false;
+   fclose(file);
+   return true;
+}
+
+void
+ed_start_disc_game(const char *id, const char *iso)
+{
+   char path[64];
+   int result;
+
+   disc_game_path(id, path, sizeof(path));
+   /* No arguments: the shell hands them over without a program name before
+    * them, so the first would be taken for main.dol. The disc is the one the
+    * launcher saved in settings.ini, which the new game's launcher opens on. */
+   say("starting %s for the %s disc %s", path, id, iso);
+   fflush(NULL);
+   result = sceSystemServiceLoadExec(path, NULL);
+   say("sceSystemServiceLoadExec(%s): 0x%08x", path, (unsigned)result);
+   if (result != 0)
+      return;
    for (;;)
       sceKernelUsleep(100000);
 }

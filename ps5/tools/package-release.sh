@@ -10,7 +10,9 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 title=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["titleId"])' "$root/ps5/sce_sys/param.json")
 version=${1:-$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))["contentVersion"]; print(".".join(str(int(p)) for p in v.split(".")))' "$root/ps5/sce_sys/param.json")}
 dist="$root/dist/$title"
-[[ -f $dist/eboot.bin ]] || { echo "make-release.sh: build first (no $dist/eboot.bin)" >&2; exit 2; }
+for eboot in eboot.bin eboot-GEDE01.bin eboot-GEDJ01.bin eboot-GEDW01.bin; do
+    [[ -f $dist/$eboot ]] || { echo "package-release.sh: build every disc first (ps5/tools/build-all.sh; no $dist/$eboot)" >&2; exit 2; }
+done
 
 found=$(find "$dist" \( -iname '*.dol' -o -iname '*.iso' -o -iname '*.gcm' -o -iname '*.ciso' \
     -o -iname '*.dolcard' -o -iname '*.state' -o -name settings.ini -o -name env.txt \) -print)
@@ -21,8 +23,10 @@ trap 'rm -rf "$work"' EXIT
 cp -R "$dist" "$work/$title"
 mkdir -p "$work/$title/dump"
 cat > "$work/$title/dump/PUT YOUR DISC HERE.txt" <<'EOF'
-Put your own image of the European Eternal Darkness disc (GEDP01, .iso or
-.gcm) in this folder. Any file name works.
+Put your own image of the Eternal Darkness disc (.iso or .gcm) in this
+folder: European (GEDP01), USA (GEDE01), Japanese (GEDJ01) or Korean (GEDW01).
+Any file name works, and more than one disc can go here: the launcher lists
+them, and Play on another region's disc starts its game.
 EOF
 mkdir -p "$work/$title/textures"
 cat > "$work/$title/textures/PUT HD TEXTURE PACKS HERE.txt" <<'EOF'

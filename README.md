@@ -7,17 +7,19 @@
 **Eternal Darkness: Sanity's Requiem** (GameCube, 2002) as PS5 homebrew, title
 `PPSA99314`, at 4K and 60 frames a second, built from
 [Eternal Darkness Recomp](https://github.com/griches/EternalDarknessRecomp) and
-**your own disc**. Version 0.9.5.
+**your own disc**. Version 0.10.0.
 
-> **European disc only.** You need your own image of the **European GameCube disc,
-> `GEDP01`**. The USA disc (`GEDE01`) is not supported.
+> **Your own disc.** You need your own image of the GameCube disc: **European
+> (`GEDP01`)**, **USA (`GEDE01`)**, **Japanese (`GEDJ01`)** or **Korean
+> (`GEDW01`)**. The title holds a game for each, with its own saves; put more
+> than one disc in `dump/` and the launcher's Play starts the one you choose.
 
 ## What you need
 
 - A PS5 that runs homebrew (etaHEN or similar), with **ShadowMountPlus** and an
   **FTP server** (port 2121).
-- Your own image of the European disc: an `.iso` or `.gcm` file (not a
-  compressed RVZ or CISO).
+- Your own image of the disc (European, USA, Japanese or Korean): an `.iso` or
+  `.gcm` file (not a compressed RVZ or CISO).
 - On your computer: an FTP program (FileZilla, for example) and a program that
   opens `.7z` files (7-Zip on Windows, Keka or The Unarchiver on a Mac).
 
@@ -85,7 +87,7 @@ and its note gives the number of textures it found.
 
 - **It isn't on the home screen**: restart ShadowMountPlus (or the console).
 - **The launcher's Disc says None found**: the image isn't in `dump/`, or it's
-  a compressed RVZ or CISO. A USA disc shows up but can't be played.
+  a compressed RVZ or CISO.
 - **HD textures says No pack**: the pack isn't inside `textures/`. Check the
   folder against the one above, then close the game and start it again: it
   looks for the pack as it starts.
@@ -195,8 +197,8 @@ PS5_Mesa, PS5_PayloadSDK, LLVM 22):
 
 ```sh
 git submodule update --init
-cp /path/to/GEDP01.iso dump/            # your own European disc
-ps5/tools/vm.sh build                   # -> dist/PPSA99314/
+cp /path/to/GEDP01.iso dump/            # your own disc(s): GEDP01, GEDE01, GEDJ01, GEDW01
+ps5/tools/vm.sh build-all               # -> dist/PPSA99314/ (eboot.bin, eboot-<id>.bin)
 ps5/tools/vm.sh deploy                  # FTP to the console (PS5_HOST)
 ps5/tools/vm.sh run                     # launch and follow klog
 ```
